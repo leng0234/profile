@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:galleria_app/screen/home_screen.dart';
 import 'package:galleria_app/screen/intro_screen.dart';
+import 'package:galleria_app/screen/signin_screen.dart';
 
 bool show = true;
 
@@ -22,7 +23,10 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'Galleria App',
-      home: show ? IntroScreen() : HomeScreen(),
+      theme: ThemeData(
+        primaryColor: Colors.blue,
+      ),
+      home: const SignInScreen(),
     );
   }
 }

@@ -36,7 +36,7 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       bottomNavigationBar: CurvedNavigationBar(
         backgroundColor: Colors.transparent,
-        color: primaryColor, // ต้องตรวจสอบว่า primaryColor มีค่าใน app_constant.dart
+        color: primaryColor,
         index: _pageIndex,
         height: 60,
         items: const [
