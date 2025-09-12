@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:galleria_app/icon/my_button.dart';
 import 'package:galleria_app/icon/my_icon_button.dart';
 import 'package:galleria_app/icon/my_textfield.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'signup_screen.dart';
-import 'intro_screen.dart'; // ✅ เพิ่ม import IntroScreen
+import 'intro_screen.dart';
 
 class SignInScreen extends StatefulWidget {
   const SignInScreen({super.key});
@@ -16,21 +17,116 @@ class SignInScreen extends StatefulWidget {
 class _SignInScreenState extends State<SignInScreen> {
   final TextEditingController emailController = TextEditingController();
   final TextEditingController passwordController = TextEditingController();
+  bool _isLoading = false;
 
-  void signInWithEmailAndPassword() {
+  Future<void> signInWithEmailAndPassword() async {
     final email = emailController.text.trim();
     final password = passwordController.text.trim();
 
+    // Validate input fields
     if (email.isEmpty || password.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Please fill in all fields")),
-      );
+      _showMyDialog('Please fill in all fields');
       return;
     }
 
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(builder: (context) => const IntroScreen()),
+    setState(() {
+      _isLoading = true;
+    });
+
+    try {
+      // Sign in with Firebase
+      await FirebaseAuth.instance.signInWithEmailAndPassword(
+        email: email,
+        password: password,
+      );
+      
+      // Navigate to intro screen on successful login
+      if (mounted) {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (context) => const IntroScreen()),
+        );
+      }
+      
+    } on FirebaseAuthException catch (e) {
+      print('Failed with error code: ${e.code}');
+      print(e.message);
+      
+      String errorMessage;
+      switch (e.code) {
+        case 'user-not-found':
+          errorMessage = 'No user found for that email.';
+          break;
+        case 'wrong-password':
+          errorMessage = 'Wrong password provided for that user.';
+          break;
+        case 'invalid-email':
+          errorMessage = 'The email address is not valid.';
+          break;
+        case 'user-disabled':
+          errorMessage = 'This user account has been disabled.';
+          break;
+        case 'too-many-requests':
+          errorMessage = 'Too many failed attempts. Please try again later.';
+          break;
+        case 'invalid-credential':
+          errorMessage = 'Invalid credentials. Please check your email and password.';
+          break;
+        default:
+          errorMessage = 'Login failed. Please try again.';
+      }
+      
+      _showMyDialog(errorMessage);
+    } catch (e) {
+      print('Unexpected error: $e');
+      _showMyDialog('An unexpected error occurred. Please try again.');
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    }
+  }
+
+  void _showMyDialog(String txtMsg) async {
+    return showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          backgroundColor: Colors.white,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(15),
+          ),
+          title: Text(
+            'Sign In',
+            style: GoogleFonts.lato(
+              fontWeight: FontWeight.bold,
+              color: Colors.black87,
+            ),
+          ),
+          content: Text(
+            txtMsg,
+            style: GoogleFonts.lato(
+              fontSize: 16,
+              color: Colors.black54,
+            ),
+          ),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text(
+                'OK',
+                style: GoogleFonts.lato(
+                  color: Colors.blue,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 
@@ -96,7 +192,9 @@ class _SignInScreenState extends State<SignInScreen> {
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
                       TextButton(
-                        onPressed: () {},
+                        onPressed: () {
+                          // TODO: Implement forgot password functionality
+                        },
                         child: Text(
                           'Forgot Password?',
                           style: GoogleFonts.lato(
@@ -116,10 +214,12 @@ class _SignInScreenState extends State<SignInScreen> {
                 const SizedBox(height: 20),
 
                 // Sign in button
-                MyButton(
-                  onTap: signInWithEmailAndPassword,
-                  hintText: "Sign In",
-                ),
+                _isLoading
+                    ? const CircularProgressIndicator()
+                    : MyButton(
+                        onTap: signInWithEmailAndPassword,
+                        hintText: "Sign In",
+                      ),
 
                 const SizedBox(height: 20),
 

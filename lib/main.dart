@@ -4,15 +4,16 @@ import 'package:galleria_app/screen/home_screen.dart';
 import 'package:galleria_app/screen/intro_screen.dart';
 import 'package:galleria_app/screen/signin_screen.dart';
 
+import 'package:firebase_core/firebase_core.dart';
+import 'firebase_options.dart';
+
 bool show = true;
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-
-  final prefs = await SharedPreferences.getInstance();
-  show = prefs.getBool('ON_BOARDING') ?? true;
-
-  runApp(const MyApp());
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,);
+    runApp(const MyApp()); 
 }
 
 class MyApp extends StatelessWidget {
@@ -23,9 +24,7 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'Galleria App',
-      theme: ThemeData(
-        primaryColor: Colors.blue,
-      ),
+      theme: ThemeData(primaryColor: Colors.blue),
       home: const SignInScreen(),
     );
   }

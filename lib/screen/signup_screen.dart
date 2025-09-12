@@ -16,6 +16,7 @@ class _SignUpScreenState extends State<SignUpScreen>
     with TickerProviderStateMixin {
   final TextEditingController fullnameController = TextEditingController();
   final TextEditingController emailController = TextEditingController();
+  final TextEditingController phoneController = TextEditingController();
   final TextEditingController passwordController = TextEditingController();
   final TextEditingController repasswordController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
@@ -60,12 +61,14 @@ class _SignUpScreenState extends State<SignUpScreen>
     _slideController.forward();
   }
 
+
   @override
   void dispose() {
     _fadeController.dispose();
     _slideController.dispose();
     fullnameController.dispose();
     emailController.dispose();
+    phoneController.dispose();
     passwordController.dispose();
     repasswordController.dispose();
     super.dispose();
@@ -87,6 +90,21 @@ class _SignUpScreenState extends State<SignUpScreen>
     }
     if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(value)) {
       return 'Please enter a valid email';
+    }
+    return null;
+  }
+
+  String? _validatePhone(String? value) {
+    if (value == null || value.isEmpty) {
+      return 'Phone number is required';
+    }
+    // Remove any non-digit characters for validation
+    String digitsOnly = value.replaceAll(RegExp(r'\D'), '');
+    if (digitsOnly.length < 10) {
+      return 'Phone number must be at least 10 digits';
+    }
+    if (digitsOnly.length > 15) {
+      return 'Phone number is too long';
     }
     return null;
   }
@@ -270,6 +288,18 @@ class _SignUpScreenState extends State<SignUpScreen>
                                 prefixIcon: Icons.email_outlined,
                                 keyboardType: TextInputType.emailAddress,
                                 validator: _validateEmail,
+                              ),
+                              const SizedBox(height: 20),
+
+                              // Phone Number Field
+                              MyTextField(
+                                controller: phoneController,
+                                labelText: "Phone Number",
+                                hintText: "Enter your phone number",
+                                obscureText: false,
+                                prefixIcon: Icons.phone_outlined,
+                                keyboardType: TextInputType.phone,
+                                validator: _validatePhone,
                               ),
                               const SizedBox(height: 20),
 
